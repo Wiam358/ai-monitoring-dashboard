@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anomaly-detector
+  namespace: ai-monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: anomaly-detector
+  template:
+    metadata:
+      labels:
+        app: anomaly-detector
+    spec:
+      containers:
+        - name: anomaly-detector
+          image: ai-monitoring-anomaly-detector:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PROMETHEUS_URL
+              value: http://prometheus-service.ai-monitoring.svc.cluster.local:9090
+            - name: POLL_INTERVAL_SECONDS
+              value: "15"
+            - name: ALERTS_FILE
+              value: /data/alerts.json
+            - name: ALERTS_LOG_FILE
+              value: /tmp/anomaly-detector.log
+          ports:
+            - containerPort: 8100
+          volumeMounts:
+            - name: detector-data
+              mountPath: /data
+      volumes:
+        - name: detector-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: anomaly-detector-service
+  namespace: ai-monitoring
+spec:
+  selector:
+    app: anomaly-detector
+  ports:
+    - name: http
+      port: 8100
+      targetPort: 8100
+  type: ClusterIP
+

@@ -1,0 +1,73 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: ai-monitoring-rules
+    folder: AI Monitoring
+    interval: 1m
+    rules:
+      - uid: app-down
+        title: App Down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: max(app_health_status)
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              expression: A < 1
+              type: math
+              refId: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: Application health status is below 1.
+        labels:
+          severity: critical
+      - uid: cpu-high
+        title: CPU High
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: avg(app_cpu_usage_percent)
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              expression: A > 85
+              type: math
+              refId: C
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: CPU usage is above 85%.
+        labels:
+          severity: warning
+

@@ -1,0 +1,202 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: ai-monitoring
+data:
+  datasource.yml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-service.ai-monitoring.svc.cluster.local:9090
+        isDefault: true
+        uid: prometheus
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+  namespace: ai-monitoring
+data:
+  dashboard.yml: |
+    apiVersion: 1
+    providers:
+      - name: ai-monitoring
+        folder: AI Monitoring
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting
+  namespace: ai-monitoring
+data:
+  alerts.yml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: ai-monitoring-rules
+        folder: AI Monitoring
+        interval: 1m
+        rules:
+          - uid: app-down
+            title: App Down
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  editorMode: code
+                  expr: max(app_health_status)
+                  instant: true
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: A
+              - refId: C
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  expression: A < 1
+                  type: math
+                  refId: C
+            for: 1m
+            noDataState: Alerting
+            execErrState: Error
+            annotations:
+              summary: Application health status is below 1.
+            labels:
+              severity: critical
+          - uid: cpu-high
+            title: CPU High
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  editorMode: code
+                  expr: avg(app_cpu_usage_percent)
+                  instant: true
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: A
+              - refId: C
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  expression: A > 85
+                  type: math
+                  refId: C
+            for: 1m
+            noDataState: NoData
+            execErrState: Error
+            annotations:
+              summary: CPU usage is above 85%.
+            labels:
+              severity: warning
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-json
+  namespace: ai-monitoring
+data:
+  ai-monitoring-dashboard.json: |
+    {
+      "annotations": { "list": [] },
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 0,
+      "id": null,
+      "links": [],
+      "liveNow": false,
+      "panels": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "percent" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+          "id": 1,
+          "targets": [{ "expr": "avg(app_cpu_usage_percent)", "refId": "A" }],
+          "title": "CPU Usage",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "decmbytes" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+          "id": 2,
+          "targets": [{ "expr": "avg(app_memory_usage_bytes)", "refId": "A" }],
+          "title": "RAM Usage",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+          "id": 3,
+          "targets": [{ "expr": "sum(http_requests_total)", "refId": "A" }],
+          "title": "Total Requests",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+          "id": 4,
+          "targets": [{ "expr": "sum(rate(http_requests_total{status=~\"5..\"}[2m]))", "refId": "A" }],
+          "title": "Error Rate",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+          "id": 5,
+          "targets": [{
+            "expr": "1000 * (sum(rate(http_request_duration_seconds_sum[2m])) / clamp_min(sum(rate(http_request_duration_seconds_count[2m])), 0.001))",
+            "refId": "A"
+          }],
+          "title": "Average Response Time",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+          "id": 6,
+          "targets": [{ "expr": "max(app_health_status)", "refId": "A" }],
+          "title": "Application Health",
+          "type": "stat"
+        },
+        {
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+          "id": 7,
+          "options": { "alertInstanceLabelFilter": "", "groupBy": [], "maxItems": 10, "sortOrder": 1 },
+          "title": "Recent Alerts",
+          "type": "alertlist"
+        }
+      ],
+      "refresh": "10s",
+      "schemaVersion": 39,
+      "style": "dark",
+      "tags": ["devops", "ai", "monitoring"],
+      "templating": { "list": [] },
+      "time": { "from": "now-15m", "to": "now" },
+      "timezone": "",
+      "title": "AI Monitoring Dashboard",
+      "uid": "ai-monitoring-overview",
+      "version": 1
+    }
+

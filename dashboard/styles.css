@@ -1,0 +1,234 @@
+:root {
+  --bg: #07111f;
+  --bg-soft: #102038;
+  --card: rgba(10, 23, 42, 0.82);
+  --line: rgba(149, 180, 255, 0.18);
+  --text: #eaf2ff;
+  --muted: #98a9c4;
+  --accent: #7df9c1;
+  --accent-warm: #ffd36a;
+  --danger: #ff7c7c;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  --radius: 22px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(125, 249, 193, 0.16), transparent 30%),
+    radial-gradient(circle at right, rgba(255, 211, 106, 0.12), transparent 25%),
+    linear-gradient(135deg, #050b15 0%, #0a1628 52%, #09111d 100%);
+  font-family: Bahnschrift, "Segoe UI Variable", "Trebuchet MS", sans-serif;
+}
+
+.page-shell {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+h1,
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 4vw, 4.8rem);
+  line-height: 0.95;
+  max-width: 10ch;
+}
+
+.hero-copy,
+.muted {
+  color: var(--muted);
+}
+
+.endpoint-card,
+.status-panel,
+.metric-card,
+.panel {
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  border-radius: var(--radius);
+}
+
+.endpoint-card {
+  padding: 22px;
+}
+
+.endpoint-card label,
+.label {
+  display: block;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  margin-bottom: 10px;
+}
+
+.endpoint-card input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.endpoint-card button {
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--accent) 0%, #99f0ff 100%);
+  color: #04101a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status-strip,
+.metrics-grid,
+.content-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.status-strip {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 16px;
+}
+
+.status-panel,
+.metric-card {
+  padding: 20px;
+}
+
+.status-panel strong,
+.metric-card strong {
+  font-size: 1.6rem;
+}
+
+.metrics-grid {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 16px;
+}
+
+.metric-card span {
+  color: var(--muted);
+  display: block;
+  margin-bottom: 10px;
+}
+
+.content-grid {
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: 16px;
+}
+
+.panel {
+  padding: 22px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.stack-list {
+  display: grid;
+  gap: 12px;
+}
+
+.list-item {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.badge.high {
+  background: rgba(255, 124, 124, 0.15);
+  color: var(--danger);
+}
+
+.badge.medium {
+  background: rgba(255, 211, 106, 0.15);
+  color: var(--accent-warm);
+}
+
+.badge.low,
+.badge.healthy {
+  background: rgba(125, 249, 193, 0.15);
+  color: var(--accent);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: top;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 960px) {
+  .hero,
+  .status-strip,
+  .metrics-grid,
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
